@@ -206,9 +206,10 @@ void CommandPy::setParameters(Py::Dict arg)
     // Convert and validate the whole dictionary before touching the command so
     // that a bad key or value leaves the existing parameters intact.
     std::map<std::string, double> params;
+    Py::Dict dict_copy(PyDict_Copy(arg.ptr()), true);
     PyObject *key, *value;
     Py_ssize_t pos = 0;
-    while (PyDict_Next(arg.ptr(), &pos, &key, &value)) {
+    while (PyDict_Next(dict_copy.ptr(), &pos, &key, &value)) {
         std::string ckey;
         if (PyUnicode_Check(key)) {
             ckey = PyUnicode_AsUTF8(key);
