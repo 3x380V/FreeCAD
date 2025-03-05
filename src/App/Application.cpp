@@ -681,8 +681,9 @@ bool Application::closeDocument(const char* name)
     cancelRecomputeRequestsForDocument(documentName);
 
     const auto pos = DocMap.find( name );
-    if (pos == DocMap.end()) // no such document
+    if (pos == DocMap.end()) { // no such document
         return false;
+    }
 
     Base::ConsoleRefreshDisabler disabler;
 
@@ -716,11 +717,10 @@ void Application::closeAllDocuments()
 
 Document* Application::getDocument(const char *Name) const
 {
-
     const auto pos = DocMap.find(Name);
-
-    if (pos == DocMap.end())
+    if (pos == DocMap.end()) {
         return nullptr;
+    }
 
     return pos->second;
 }
@@ -1204,8 +1204,9 @@ Document* Application::openDocumentPrivate(const char * FileName,
                         // objects. To partially solve this problem, we do not
                         // close and reopen the document immediately here, but
                         // add it to _pendingDocsReopen to delay reloading.
-                        for(auto obj2 : doc->getObjects())
+                        for(auto obj2 : doc->getObjects()) {
                             objNames.emplace_back(obj2->getNameInDocument());
+                        }
                         _pendingDocMap[doc->FileName.getValue()] = objNames;
                         break;
                     }
@@ -2630,7 +2631,7 @@ StartupResult Application::initConfig(const StartupOptions& options, ProcessArgu
 #ifndef FC_DEBUG
             if (v.second>=0) {
                 hasDefault = true;
-                Base::Console().setDefaultLogLevel(v.second);
+                Base::Console().setDefaultLogLevel(static_cast<int>(v.second));
             }
 #endif
         }
@@ -3116,7 +3117,7 @@ QString getUserHome()
 #if defined(FC_OS_LINUX) || defined(FC_OS_CYGWIN) || defined(FC_OS_BSD) || defined(FC_OS_MACOSX)
     // Default paths for the user specific stuff
     struct passwd pwd;
-    struct passwd *result;
+    struct passwd *result {};
     const std::size_t buflen = 16384;
     std::vector<char> buffer(buflen);
     const int error = getpwuid_r(getuid(), &pwd, buffer.data(), buffer.size(), &result);
