@@ -1375,6 +1375,7 @@ TaskSketcherElements::TaskSketcherElements(ViewProviderSketch* sketchView)
     ui->filterButton->setEnabled(ui->filterBox->isChecked());
 
     slotElementsChanged();
+    attachDocument(sketchView->getDocument());
 }
 
 TaskSketcherElements::~TaskSketcherElements()
@@ -1693,6 +1694,30 @@ void TaskSketcherElements::processSelectionBuffer()
     }
 
     selectionBuffer.clear();
+}
+
+void TaskSketcherElements::clearElements()
+{
+    /* Remove entries, if any */
+    for (int i = ui->listWidgetElements->count(); i > 0; --i) {
+        delete ui->listWidgetElements->takeItem(i - 1);
+    }
+}
+
+void TaskSketcherElements::slotDeletedObject(const Gui::ViewProviderDocumentObject& Obj)
+{
+    if (sketchView && (&Obj == sketchView)) {
+        clearElements();
+        sketchView = nullptr;
+    }
+}
+
+void TaskSketcherElements::slotDeleteDocument(const Gui::Document& Doc)
+{
+    if (sketchView && (&Doc == sketchView->getDocument())) {
+        clearElements();
+        sketchView = nullptr;
+    }
 }
 
 void TaskSketcherElements::onListWidgetElementsItemPressed(QListWidgetItem* it)
