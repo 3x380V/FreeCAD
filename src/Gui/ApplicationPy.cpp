@@ -1978,39 +1978,13 @@ PyObject* ApplicationPy::sClearElementColorOverride(PyObject* /*self*/, PyObject
     PY_CATCH;
 }
 
-PyObject* ApplicationPy::sListUserEditModes(PyObject* /*self*/, PyObject* args)
-{
-    Py::List ret;
-    if (!PyArg_ParseTuple(args, "")) {
-        return nullptr;
-    }
-
-    for (auto const& uem : Application::Instance->listUserEditModes()) {
-        ret.append(Py::String(uem.second.first));
-    }
-
-    return Py::new_reference_to(ret);
-}
-
 PyObject* ApplicationPy::sGetUserEditMode(PyObject* /*self*/, PyObject* args)
 {
     if (!PyArg_ParseTuple(args, "")) {
         return nullptr;
     }
 
-    return Py::new_reference_to(Py::String(Application::Instance->getUserEditModeUIStrings().first));
-}
-
-PyObject* ApplicationPy::sSetUserEditMode(PyObject* /*self*/, PyObject* args)
-{
-    const char* mode = "";
-    if (!PyArg_ParseTuple(args, "s", &mode)) {
-        return nullptr;
-    }
-
-    bool ok = Application::Instance->setUserEditMode(std::string(mode));
-
-    return Py::new_reference_to(Py::Boolean(ok));
+    return Py::new_reference_to(Py::String("Default"));
 }
 
 PyObject* ApplicationPy::sSuspendWaitCursor(PyObject* /*self*/, PyObject* args)

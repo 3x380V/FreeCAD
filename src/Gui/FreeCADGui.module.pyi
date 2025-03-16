@@ -518,14 +518,8 @@ def addWorkbenchManipulator(obj: object, /) -> None:
 def removeWorkbenchManipulator(obj: object, /) -> None:
     """Unregister one workbench manipulator helper."""
 
-def listUserEditModes() -> list[str]:
-    """Return the available user edit-mode names."""
-
 def getUserEditMode() -> str:
     """Return the current user edit-mode name."""
-
-def setUserEditMode(mode: str, /) -> bool:
-    """Set the current user edit-mode by name."""
 
 # GUI lifecycle helpers
 def coinRemoveAllChildren(node: object, /) -> None:
