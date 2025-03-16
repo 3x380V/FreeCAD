@@ -1977,7 +1977,7 @@ int Sketch::checkGeoId(int geoId) const
     }
     if (!(geoId >= 0 && geoId < int(Geoms.size()))) {
         Base::Console().warning("geoId {}  Geoms.size {}\n", geoId, int(Geoms.size()));
-        throw Base::IndexError("Sketch::checkGeoId. GeoId index out range.");
+        throw Base::IndexError("Sketch::checkGeoId. GeoId index out of range.");
     }
     return geoId;
 }

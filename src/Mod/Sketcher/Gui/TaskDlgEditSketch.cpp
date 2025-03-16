@@ -127,19 +127,32 @@ bool TaskDlgEditSketch::reject()
     ViewProviderSketch* view = sketchView;
     std::string document = getDocumentName();  // needed because resetEdit() deletes this instance
     view->editingCancelled = true;
-    Gui::Command::doCommand(Gui::Command::Gui, "Gui.getDocument('%s').resetEdit()", document.c_str());
-    view->editingCancelled = false;
+    try {
+        Gui::Command::doCommand(Gui::Command::Gui, "Gui.getDocument('%s').resetEdit()", document.c_str());
+        view->editingCancelled = false;
 
-    return true;
+        return true;
+    }
+    catch (const Base::Exception& e) {
+        view->editingCancelled = false;
+        e.reportException();
+        return false;
+    }
 }
 
 bool TaskDlgEditSketch::accept()
 {
-    std::string document = getDocumentName();  // needed because resetEdit() deletes this instance
-    Gui::Command::doCommand(Gui::Command::Gui, "Gui.getDocument('%s').resetEdit()", document.c_str());
-    Gui::Command::doCommand(Gui::Command::Doc, "App.getDocument('%s').recompute()", document.c_str());
+    try {
+        std::string document = getDocumentName();  // needed because resetEdit() deletes this instance
+        Gui::Command::doCommand(Gui::Command::Gui, "Gui.getDocument('%s').resetEdit()", document.c_str());
+        Gui::Command::doCommand(Gui::Command::Doc, "App.getDocument('%s').recompute()", document.c_str());
 
-    return true;
+        return true;
+    }
+    catch (const Base::Exception& e) {
+        e.reportException();
+        return false;
+    }
 }
 
 void TaskDlgEditSketch::saveDialogState() const
