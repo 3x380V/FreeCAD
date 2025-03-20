@@ -107,6 +107,8 @@ SectionCut::SectionCut(QWidget* parent)
         throw Base::RuntimeError("Section cut error: there are no objects in the document");
     }
 
+    doc->openTransaction("Section cutting");
+
     // now store those that are currently visible
     for (auto anObject : ObjectsList) {
         if (anObject->Visibility.getValue()) {
@@ -837,12 +839,13 @@ Part::Cut* SectionCut::tryCreateCut(const char* name)
 void SectionCut::startCutting(bool isInitial)
 {
     // there might be no document
-    if (!Gui::Application::Instance->activeDocument()) {
+    Gui::Document* active = Gui::Application::Instance->activeDocument();
+    if (!active) {
         noDocumentActions();
         return;
     }
     // the document might have been changed
-    if (doc != Gui::Application::Instance->activeDocument()->getDocument()) {
+    if (doc != active->getDocument()) {
         // refresh documents list
         onRefreshCutPBclicked();
     }
@@ -1470,7 +1473,8 @@ SectionCut* SectionCut::makeDockWidget(QWidget* parent)
 SectionCut::~SectionCut()
 {
     // there might be no document
-    if (!Gui::Application::Instance->activeDocument()) {
+    Gui::Document* active = Gui::Application::Instance->activeDocument();
+    if (!active) {
         noDocumentActions();
         return;
     }
@@ -1478,6 +1482,10 @@ SectionCut::~SectionCut()
         // make all objects visible that have been visible when the dialog was called
         // because we made them invisible when we created cuts
         setObjectsVisible(true);
+    }
+
+    if (doc == active->getDocument()) {
+        doc->commitTransaction();
     }
 }
 
