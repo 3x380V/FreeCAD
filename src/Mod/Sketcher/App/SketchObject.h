@@ -552,11 +552,6 @@ public:
      * \return -1 on error
      */
     int exposeInternalGeometry(int GeoId);
-    template<class GeomType>
-    int exposeInternalGeometryForType([[maybe_unused]] const int GeoId)
-    {
-        return -1;  // By default internal geometry is not supported
-    }
     /*!
      \brief Deletes all unused (not further constrained) internal geometry
      \param GeoId - the geometry having the internal geometry to delete
@@ -1173,11 +1168,6 @@ private:
     /// Re-derive the orientation of every signed constraint that references one of
     /// @p reversedGeoIds, whose projection came back running the other way.
     void reorientConstraintsOnReversedGeometry(const std::set<int>& reversedGeoIds);
-
-    /// Internal helper method for exposeInternalGeometryForType
-    /// Add geometry and constraints to `this`, then delete the geometry and constraints in the
-    /// vectors Note that the contents of the two vectors are invalid after this call.
-    void addAndCleanup(std::vector<Part::Geometry*> igeo, std::vector<Constraint*> icon);
 
     /// Flag to allow external geometry from other bodies than the one this sketch belongs to
     bool allowOtherBody;
