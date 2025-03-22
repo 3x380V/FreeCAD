@@ -578,6 +578,8 @@ void Application::setupPythonException(PyObject* module)
     Base::PyExc_FC_CADKernelError = setup("CADKernelError", Base::PyExc_FC_GeneralError);
     Base::PyExc_FC_PropertyError = setup("PropertyError", PyExc_AttributeError);
     Base::PyExc_FC_AbortIOException = setup("AbortIOException", PyExc_BaseException);
+    Base::PyExc_FC_FileException = setup("FileException", PyExc_BaseException);
+    Base::PyExc_FC_SegfaultException = setup("SegfaultException", PyExc_BaseException);
 }
 
 //**************************************************************************

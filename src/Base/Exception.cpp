@@ -311,7 +311,7 @@ void FileException::setPyObject(PyObject* pydict)
 
 PyObject* FileException::getPyExceptionType() const
 {
-    return PyExc_IOError;
+    return PyExc_FC_FileException;
 }
 
 // ---------------------------------------------------------
@@ -474,7 +474,7 @@ AccessViolation::AccessViolation(const std::string& message)
 
 PyObject* AccessViolation::getPyExceptionType() const
 {
-    return PyExc_OSError;
+    return PyExc_FC_SegfaultException;
 }
 
 // ---------------------------------------------------------
