@@ -557,25 +557,8 @@ PropertyEditorWidget* PropertyItem::createPropertyEditorWidget(QWidget* parent) 
     return editor;
 }
 
-QString PropertyItem::propertyName() const
+QString PropertyItem::displayName(const QString& name)
 {
-    if (propName.isEmpty()) {
-        return QLatin1String(QT_TRANSLATE_NOOP("App::Property", "<empty>"));
-    }
-    return propName;
-}
-
-void PropertyItem::setPropertyName(const QString& name, const QString& realName)
-{
-    if (realName.size()) {
-        propName = realName;
-    }
-    else {
-        propName = name;
-    }
-
-    setObjectName(propName);
-
     QString display;
     // Camel case splitting
     for (auto&& i : name) {
@@ -588,7 +571,30 @@ void PropertyItem::setPropertyName(const QString& name, const QString& realName)
         display += i;
     }
 
-    QString str = QApplication::translate("App::Property", display.toUtf8());
+    return display;
+}
+
+QString PropertyItem::propertyName() const
+{
+    if (propName.isEmpty()) {
+        return QLatin1String(QT_TRANSLATE_NOOP("App::Property", "<empty>"));
+    }
+    return propName;
+}
+
+void PropertyItem::setPropertyName(const QString& name,
+                                   const QString& display,
+                                   const QString& realName)
+{
+    propName = realName.isEmpty() ? name : realName;
+    setObjectName(propName);
+
+    QString label = display;
+    if (label.isEmpty()) {
+        label = displayName(name);
+    }
+
+    QString str = QApplication::translate("App::Property", label.toUtf8());
     displayText = str;
 }
 
