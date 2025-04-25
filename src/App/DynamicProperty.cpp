@@ -226,22 +226,7 @@ Property* DynamicProperty::addDynamicProperty(
 
     std::string name {(cstrName && cstrName[0] != '\0') ? cstrName : ""};
 
-    static ParameterGrp::handle hGrp =
-        GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Document");
-    if (hGrp->GetBool("AutoNameDynamicProperty", false)) {
-        if (name.empty()) {
-            name = type;
-        }
-        std::string uniqueName = getUniquePropertyName(pc, name.c_str());
-        if (uniqueName != name) {
-            FC_WARN(
-                pc.getFullName() << " rename dynamic property from '" << name << "' to '"
-                                 << uniqueName << "'"
-            );
-            name = uniqueName;
-        }
-    }
-    else if (name.empty()) {
+    if (name.empty()) {
         name = "<null>";  // setting a bad name to trigger exception
     }
 
