@@ -141,6 +141,12 @@ endif()
 
 add_subdirectory(src)
 
+if (FREECAD_WARN_ERROR)
+    foreach (exe ${TestExecutables})
+        target_compile_warn_error(${exe})
+    endforeach()
+endif()
+
 include(GoogleTest)
 set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
 
