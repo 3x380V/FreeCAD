@@ -3,6 +3,7 @@
 
 from Metadata import (
     export,
+    class_declarations,
 )
 from Base.BaseClass import BaseClass
 from Material.App.MaterialFilter import MaterialFilter
@@ -16,6 +17,16 @@ from Material.App.MaterialFilter import MaterialFilter
     Constructor=True,
     Delete=False,
 )
+@class_declarations("""
+private:
+    std::shared_ptr<QWidget> myWidget;
+
+public:
+    void setHandle(std::shared_ptr<QWidget> widget) {
+        setTwinPointer(widget.get());
+        myWidget = widget;
+    }
+""")
 class MaterialTreeWidget(BaseClass):
     """
     Material tree widget.
