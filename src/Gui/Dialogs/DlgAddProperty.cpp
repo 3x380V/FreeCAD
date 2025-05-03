@@ -54,6 +54,8 @@ using namespace Gui::PropertyEditor;
 
 const std::string DlgAddProperty::GroupBase = "Base";
 
+/* TRANSLATOR Gui::Dialog::DlgAddProperty */
+
 /*
  * This dialog has quite complex logic, so we will document it here.
  *
@@ -981,8 +983,8 @@ App::Property* DlgAddProperty::createProperty()
     catch (Base::Exception& e) {
         e.reportException();
         critical(
-            QObject::tr("Add property"),
-            QObject::tr("Failed to add property to '%1': %2")
+            tr("Add property"),
+            tr("Failed to add property to '%1': %2")
                 .arg(QString::fromUtf8(container->getFullName().c_str()), QString::fromUtf8(e.what()))
         );
         return nullptr;
