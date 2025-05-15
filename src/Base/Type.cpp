@@ -63,9 +63,11 @@ namespace
 constexpr const std::string_view BadTypeName = "BadType";
 }
 
+// NOLINTBEGIN
 std::map<std::string, unsigned int, std::less<>> Type::typemap;
 std::vector<TypeData*> Type::typedata;
 std::set<std::string, std::less<>> Type::loadModuleSet;
+// NOLINTEND
 
 const Type Type::BadType;
 
@@ -135,7 +137,7 @@ std::string Type::getModuleName(std::string_view className)
 }
 
 
-const Type Type::createType(const Type parent, std::string_view name, instantiationMethod method)
+Type Type::createType(const Type parent, std::string_view name, instantiationMethod method)
 {
     assert(!name.empty() && "Type name must not be empty");
 

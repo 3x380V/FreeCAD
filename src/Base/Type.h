@@ -108,20 +108,20 @@ public:
     /// Returns the parent type
     [[nodiscard]] Type getParent() const;
     /// Checks whether this type is derived from "type"
-    [[nodiscard]] bool isDerivedFrom(const Type type) const;
+    [[nodiscard]] bool isDerivedFrom(Type type) const;
     /// Returns all descendants from the given type
-    static int getAllDerivedFrom(const Type type, std::vector<Type>& list);
+    static int getAllDerivedFrom(Type type, std::vector<Type>& list);
     /// Returns the given named type if is derived from parent type, otherwise return bad type
     [[nodiscard]] static Type getTypeIfDerivedFrom(
         std::string_view name,
-        const Type parent,
+        Type parent,
         bool loadModule = false
     );
     /// Returns the number of types created so far
     [[nodiscard]] static int getNumTypes();
     /// Creates a new type with the given name, parent and instantiation method
-    [[nodiscard]] static const Type createType(
-        const Type parent,
+    [[nodiscard]] static Type createType(
+        Type parent,
         std::string_view name,
         instantiationMethod method = nullptr
     );
@@ -153,11 +153,12 @@ private:
 
     TypeId index {BadTypeIndex};
 
+    // NOLINTBEGIN
     static std::map<std::string, TypeId, std::less<>> typemap;
     static std::vector<TypeData*> typedata;  // use pointer to hide implementation details
     static std::set<std::string, std::less<>> loadModuleSet;
-
     static constexpr TypeId BadTypeIndex = 0;
+    // NOLINTEND
 };
 
 

@@ -69,6 +69,7 @@ bool isValidSubsequentChar(UChar32 c)
 // NOLINTBEGIN(bugprone-inc-dec-in-conditions,readability-function-cognitive-complexity)
 std::string Base::Tools::getIdentifier(std::string_view name)
 {
+    // NOLINTBEGIN
     if (name.empty()) {
         return "_";
     }
@@ -107,6 +108,7 @@ std::string Base::Tools::getIdentifier(std::string_view name)
             result[outOffset++] = '_';
         }
     }
+    // NOLINTEND
 
     result.resize(outOffset);
     return result;

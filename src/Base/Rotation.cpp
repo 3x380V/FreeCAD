@@ -35,6 +35,7 @@
 
 using namespace Base;
 
+// NOLINTBEGIN(readability-magic-numbers, cppcoreguidelines-*)
 /** Construct a rotation by rotation axis and angle */
 Rotation::Rotation(const Vector3d& axis, const double fAngle)
     : Rotation()
@@ -1095,3 +1096,4 @@ void Rotation::getEulerAngles(EulerSequence theOrder, double& theAlpha, double& 
     theBeta = Base::toDegrees(theBeta);
     theGamma = Base::toDegrees(theGamma);
 }
+// NOLINTEND(readability-magic-numbers, cppcoreguidelines-*)
