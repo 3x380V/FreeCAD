@@ -70,7 +70,7 @@ public:
         const MeshFacet& rclFrom,
         FacetIndex ulFInd,
         unsigned long ulLevel,
-        unsigned short neighbourIndex
+        SideIndex neighbourIndex
     )
     {
         (void)rclFacet;
@@ -180,7 +180,7 @@ public:
         const MeshFacet&,
         FacetIndex,
         unsigned long,
-        unsigned short neighbourIndex
+        SideIndex neighbourIndex
     ) override;
     bool Visit(const MeshFacet& face, const MeshFacet&, FacetIndex ulFInd, unsigned long) override;
 

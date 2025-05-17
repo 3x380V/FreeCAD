@@ -318,8 +318,8 @@ unsigned long MeshKernel::AddFacetsIfValid(const std::vector<MeshFacet>& rclFAry
             }
 
             if (ulF0 != FACET_INDEX_MAX) {
-                unsigned short usSide = _aclFacetArray[ulF0].Side(ulP0, ulP1);
-                assert(usSide != std::numeric_limits<unsigned short>::max());
+                SideIndex usSide = _aclFacetArray[ulF0].Side(ulP0, ulP1);
+                assert(usSide != SIDE_INDEX_MAX);
                 _aclFacetArray[ulF0]._aulNeighbours[usSide] = FACET_INDEX_MAX;
             }
         }
@@ -350,14 +350,14 @@ unsigned long MeshKernel::AddFacetsIfValid(const std::vector<MeshFacet>& rclFAry
             }
 
             if (ulF0 != FACET_INDEX_MAX) {
-                unsigned short usSide = _aclFacetArray[ulF0].Side(ulP0, ulP1);
-                assert(usSide != std::numeric_limits<unsigned short>::max());
+                SideIndex usSide = _aclFacetArray[ulF0].Side(ulP0, ulP1);
+                assert(usSide != SIDE_INDEX_MAX);
                 _aclFacetArray[ulF0]._aulNeighbours[usSide] = ulF1;
             }
 
             if (ulF1 != FACET_INDEX_MAX) {
-                unsigned short usSide = _aclFacetArray[ulF1].Side(ulP0, ulP1);
-                assert(usSide != std::numeric_limits<unsigned short>::max());
+                SideIndex usSide = _aclFacetArray[ulF1].Side(ulP0, ulP1);
+                assert(usSide != SIDE_INDEX_MAX);
                 _aclFacetArray[ulF1]._aulNeighbours[usSide] = ulF0;
             }
         }

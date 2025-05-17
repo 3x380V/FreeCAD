@@ -282,7 +282,7 @@ bool MeshAlgorithm::FirstFacetToVertex(
         // if not then check the distance to the border of the triangle
         Base::Vector3f res;
         float fDist {};
-        unsigned short uSide {};
+        SideIndex uSide {};
         cFacet.ProjectPointToPlane(rPt, res);
         cFacet.NearestEdgeToPoint(res, fDist, uSide);
         if (fDist < fEps) {
@@ -407,7 +407,7 @@ void MeshAlgorithm::GetFacetBorders(
     std::list<std::pair<PointIndex, PointIndex>> aclEdges;
     for (FacetIndex it : raulInd) {
         const MeshFacet& rclFacet = rclFAry[it];
-        for (unsigned short i = 0; i < 3; i++) {
+        for (SideIndex i = 0; i < 3; i++) {
             FacetIndex ulNB = rclFacet._aulNeighbours[i];
             if (ulNB != FACET_INDEX_MAX) {
                 if (rclFAry[ulNB].IsFlag(MeshFacet::VISIT)) {
@@ -498,7 +498,7 @@ void MeshAlgorithm::GetFacetBorder(FacetIndex uFacet, std::list<PointIndex>& rBo
     }
     // add the open edge to the beginning of the list
     auto face = rFAry.begin() + uFacet;
-    for (unsigned short i = 0; i < 3; i++) {
+    for (SideIndex i = 0; i < 3; i++) {
         if (face->_aulNeighbours[i] == FACET_INDEX_MAX) {
             openEdges.push_back(face->GetEdge(i));
         }
@@ -512,7 +512,7 @@ void MeshAlgorithm::GetFacetBorder(FacetIndex uFacet, std::list<PointIndex>& rBo
         if (it == face) {
             continue;
         }
-        for (unsigned short i = 0; i < 3; i++) {
+        for (SideIndex i = 0; i < 3; i++) {
             if (it->_aulNeighbours[i] == FACET_INDEX_MAX) {
                 openEdges.push_back(it->GetEdge(i));
             }
@@ -814,20 +814,19 @@ bool MeshAlgorithm::FillupHole(
             }
         }
 
-        constexpr auto max = std::numeric_limits<unsigned short>::max();
         // Get the new neighbour to our reference facet
         MeshFacet facet;
-        unsigned short ref_side = rFace.Side(refPoint0, refPoint1);
-        unsigned short tri_side = max;
+        SideIndex ref_side = rFace.Side(refPoint0, refPoint1);
+        SideIndex tri_side = SIDE_INDEX_MAX;
         if (cTria.NeedsReindexing()) {
             // the referenced indices of the polyline
             refPoint0 = 0;
             refPoint1 = 1;
         }
-        if (ref_side < max) {
+        if (ref_side < SIDE_INDEX_MAX) {
             for (const auto& face : faces) {
                 tri_side = face.Side(refPoint0, refPoint1);
-                if (tri_side < max) {
+                if (tri_side < SIDE_INDEX_MAX) {
                     facet = face;
                     break;
                 }
@@ -835,7 +834,7 @@ bool MeshAlgorithm::FillupHole(
         }
 
         // in case the reference facet has not an open edge print a log message
-        if (ref_side == max || tri_side == max) {
+        if (ref_side == SIDE_INDEX_MAX || tri_side == SIDE_INDEX_MAX) {
             Base::Console().log(
                 "MeshAlgorithm::FillupHole: Expected open edge for facet <{}, {}, {}>\n",
                 rFace._aulPoints[0],
