@@ -34,7 +34,7 @@
 #include <Base/Tools.h>
 #include <App/Document.h>
 #include <Gui/Application.h>
-#include <Gui/Command.h>
+#include <Gui/CommandT.h>
 #include <Gui/Document.h>
 #include <Gui/Inventor/Draggers/Gizmo.h>
 #include <Gui/Inventor/Draggers/SoRotationDragger.h>
@@ -64,10 +64,10 @@ namespace sp = std::placeholders;
 TaskHoleParameters::TaskHoleParameters(ViewProviderHole* HoleView, QWidget* parent)
     : TaskSketchBasedParameters(HoleView, parent, "PartDesign_Hole", tr("Hole Parameters"))
     , observer(new Observer(this, getObject<PartDesign::Hole>()))
+    , proxy(new QWidget(this))
     , ui(new Ui_TaskHoleParameters)
 {
     // we need a separate container widget to add all controls to
-    proxy = new QWidget(this);
     ui->setupUi(proxy);
     setupOperation(ui->labelOperation, ui->comboOperation);
     QMetaObject::connectSlotsByName(this);
@@ -154,7 +154,7 @@ void TaskHoleParameters::addThreadSizes(PartDesign::Hole* hole)
     for (const auto& it : cursor) {
         ui->ThreadSize->addItem(tr(it.c_str()));
     }
-    ui->ThreadSize->setCurrentIndex(hole->ThreadSize.getValue());
+    ui->ThreadSize->setCurrentIndex(static_cast<int>(hole->ThreadSize.getValue()));
 }
 
 void TaskHoleParameters::addThreadClasses(PartDesign::Hole* hole)
@@ -164,7 +164,7 @@ void TaskHoleParameters::addThreadClasses(PartDesign::Hole* hole)
     for (const auto& it : cursor) {
         ui->ThreadClass->addItem(tr(it.c_str()));
     }
-    ui->ThreadClass->setCurrentIndex(hole->ThreadClass.getValue());
+    ui->ThreadClass->setCurrentIndex(static_cast<int>(hole->ThreadClass.getValue()));
 
     // Class is only enabled (sensible) if threaded
     ui->ThreadClass->setEnabled(hole->Threaded.getValue());
@@ -177,10 +177,11 @@ void TaskHoleParameters::addCutTypes(PartDesign::Hole* hole)
     for (const auto& it : cursor) {
         ui->HoleCutType->addItem(tr(it.c_str()));
     }
-    ui->HoleCutType->setCurrentIndex(hole->HoleCutType.getValue());
+    ui->HoleCutType->setCurrentIndex(static_cast<int>(hole->HoleCutType.getValue()));
 
     ui->HoleCutCustomValues->setChecked(hole->HoleCutCustomValues.getValue());
-    ui->HoleCutCustomValues->setHidden(hole->HoleCutType.getValue() < 4);
+    const long minCustomHoleCutType = 4;
+    ui->HoleCutCustomValues->setHidden(hole->HoleCutType.getValue() < minCustomHoleCutType);
 }
 
 void TaskHoleParameters::showOrHideThreadSize(PartDesign::Hole* hole)
@@ -199,12 +200,12 @@ void TaskHoleParameters::showOrHideThreadSize(PartDesign::Hole* hole)
 void TaskHoleParameters::setThreadType(PartDesign::Hole* hole)
 {
     updateHoleTypeCombo();
-    ui->ThreadType->setCurrentIndex(hole->ThreadType.getValue());
+    ui->ThreadType->setCurrentIndex(static_cast<int>(hole->ThreadType.getValue()));
 }
 
 void TaskHoleParameters::setThreadFit(PartDesign::Hole* hole)
 {
-    ui->ThreadFit->setCurrentIndex(hole->ThreadFit.getValue());
+    ui->ThreadFit->setCurrentIndex(static_cast<int>(hole->ThreadFit.getValue()));
     // Fit is only enabled (sensible) if not threaded
     ui->ThreadFit->setEnabled(!hole->Threaded.getValue() && hole->ThreadType.getValue() != 0L);
 }
@@ -246,7 +247,7 @@ void TaskHoleParameters::setCutValues(PartDesign::Hole* hole)
 
 void TaskHoleParameters::setDepthValue(PartDesign::Hole* hole)
 {
-    ui->DepthType->setCurrentIndex(hole->DepthType.getValue());
+    ui->DepthType->setCurrentIndex(static_cast<int>(hole->DepthType.getValue()));
     ui->Depth->setValue(hole->Depth.getValue());
 }
 
@@ -285,7 +286,7 @@ void TaskHoleParameters::setThreadValues(PartDesign::Hole* hole)
     ui->ThreadGroupBox->setVisible(isThreaded);
     ui->UseCustomThreadClearance->setChecked(hole->UseCustomThreadClearance.getValue());
     ui->CustomThreadClearance->setValue(hole->CustomThreadClearance.getValue());
-    ui->ThreadDepthType->setCurrentIndex(hole->ThreadDepthType.getValue());
+    ui->ThreadDepthType->setCurrentIndex(static_cast<int>(hole->ThreadDepthType.getValue()));
     ui->ThreadDepth->setValue(hole->ThreadDepth.getValue());
 
     ui->CustomClearanceWidget->setVisible(isThreaded && isModeled);
@@ -309,7 +310,7 @@ void TaskHoleParameters::setBaseProfileType(PartDesign::Hole* hole)
 
 void TaskHoleParameters::setStartValues(PartDesign::Hole* hole)
 {
-    ui->StartType->setCurrentIndex(hole->StartType.getValue());
+    ui->StartType->setCurrentIndex(static_cast<int>(hole->StartType.getValue()));
     ui->StartOffset->setValue(hole->StartOffset.getValue());
     ui->StartOffset->bind(hole->StartOffset);
     ui->StartOffset->setToolTip(tr("Offset from the profile or selected start reference"));
@@ -994,8 +995,11 @@ void TaskHoleParameters::changeEvent(QEvent* e)
     }
 }
 
-void TaskHoleParameters::changedObject(const App::Document&, const App::Property& Prop)
+// NOLINTBEGIN(readability-*)
+void TaskHoleParameters::changedObject(const App::Document& doc, const App::Property& Prop)
 {
+    Q_UNUSED(doc)
+
     auto hole = getObject<PartDesign::Hole>();
     if (!hole) {
         return;  // happens when aborting the command
@@ -1029,7 +1033,7 @@ void TaskHoleParameters::changedObject(const App::Document&, const App::Property
     };
 
     if (&Prop == &hole->Operation) {
-        updateComboBox(ui->comboOperation, hole->Operation.getValue());
+        updateComboBox(ui->comboOperation, static_cast<int>(hole->Operation.getValue()));
     }
     else if (&Prop == &hole->Threaded || &Prop == &hole->CosmeticThread) {
         updateHoleTypeCombo();
@@ -1040,7 +1044,7 @@ void TaskHoleParameters::changedObject(const App::Document&, const App::Property
     }
     else if (&Prop == &hole->ThreadType) {
         ui->ThreadType->setEnabled(true);
-        updateComboBox(ui->ThreadType, hole->ThreadType.getValue());
+        updateComboBox(ui->ThreadType, static_cast<int>(hole->ThreadType.getValue()));
 
         // Thread type also updates related properties
         auto updateComboBoxItems = [&](QComboBox* widget, const auto& values, int selected) {
@@ -1055,32 +1059,40 @@ void TaskHoleParameters::changedObject(const App::Document&, const App::Property
         updateComboBoxItems(
             ui->ThreadSize,
             hole->ThreadSize.getEnumVector(),
-            hole->ThreadSize.getValue()
+            static_cast<int>(hole->ThreadSize.getValue())
         );
 
         std::vector<std::string> translatedCutTypes;
         for (const auto& it : hole->HoleCutType.getEnumVector()) {
             translatedCutTypes.push_back(tr(it.c_str()).toStdString());
         }
-        updateComboBoxItems(ui->HoleCutType, translatedCutTypes, hole->HoleCutType.getValue());
+        updateComboBoxItems(
+            ui->HoleCutType,
+            translatedCutTypes,
+            static_cast<int>(hole->HoleCutType.getValue())
+        );
 
         std::vector<std::string> translatedClassTypes;
         for (const auto& it : hole->ThreadClass.getEnumVector()) {
             translatedClassTypes.push_back(tr(it.c_str()).toStdString());
         }
-        updateComboBoxItems(ui->ThreadClass, translatedClassTypes, hole->ThreadClass.getValue());
+        updateComboBoxItems(
+            ui->ThreadClass,
+            translatedClassTypes,
+            static_cast<int>(hole->ThreadClass.getValue())
+        );
     }
     else if (&Prop == &hole->ThreadSize) {
         ui->ThreadSize->setEnabled(true);
-        updateComboBox(ui->ThreadSize, hole->ThreadSize.getValue());
+        updateComboBox(ui->ThreadSize, static_cast<int>(hole->ThreadSize.getValue()));
     }
     else if (&Prop == &hole->ThreadClass) {
         ui->ThreadClass->setEnabled(true);
-        updateComboBox(ui->ThreadClass, hole->ThreadClass.getValue());
+        updateComboBox(ui->ThreadClass, static_cast<int>(hole->ThreadClass.getValue()));
     }
     else if (&Prop == &hole->ThreadFit) {
         ui->ThreadFit->setEnabled(true);
-        updateComboBox(ui->ThreadFit, hole->ThreadFit.getValue());
+        updateComboBox(ui->ThreadFit, static_cast<int>(hole->ThreadFit.getValue()));
     }
     else if (&Prop == &hole->Diameter) {
         ui->Diameter->setEnabled(true);
@@ -1097,7 +1109,7 @@ void TaskHoleParameters::changedObject(const App::Document&, const App::Property
     }
     else if (&Prop == &hole->HoleCutType) {
         ui->HoleCutType->setEnabled(true);
-        updateComboBox(ui->HoleCutType, hole->HoleCutType.getValue());
+        updateComboBox(ui->HoleCutType, static_cast<int>(hole->HoleCutType.getValue()));
     }
     else if (&Prop == &hole->HoleCutDiameter) {
         ui->HoleCutDiameter->setEnabled(true);
@@ -1113,7 +1125,7 @@ void TaskHoleParameters::changedObject(const App::Document&, const App::Property
     }
     else if (&Prop == &hole->DepthType) {
         ui->DepthType->setEnabled(true);
-        updateComboBox(ui->DepthType, hole->DepthType.getValue());
+        updateComboBox(ui->DepthType, static_cast<int>(hole->DepthType.getValue()));
     }
     else if (&Prop == &hole->Depth) {
         ui->Depth->setEnabled(true);
@@ -1152,7 +1164,7 @@ void TaskHoleParameters::changedObject(const App::Document&, const App::Property
     }
     else if (&Prop == &hole->ThreadDepthType) {
         ui->ThreadDepthType->setEnabled(true);
-        updateComboBox(ui->ThreadDepthType, hole->ThreadDepthType.getValue());
+        updateComboBox(ui->ThreadDepthType, static_cast<int>(hole->ThreadDepthType.getValue()));
     }
     else if (&Prop == &hole->ThreadDepth) {
         ui->ThreadDepth->setEnabled(true);
@@ -1166,7 +1178,7 @@ void TaskHoleParameters::changedObject(const App::Document&, const App::Property
         );
     }
     else if (&Prop == &hole->StartType) {
-        updateComboBox(ui->StartType, hole->StartType.getValue());
+        updateComboBox(ui->StartType, static_cast<int>(hole->StartType.getValue()));
         updateStartUI();
     }
     else if (&Prop == &hole->StartOffset) {
@@ -1176,6 +1188,7 @@ void TaskHoleParameters::changedObject(const App::Document&, const App::Property
         updateStartReferenceName();
     }
 }
+// NOLINTEND(readability-*)
 
 void TaskHoleParameters::updateHoleTypeCombo()
 {
@@ -1275,9 +1288,8 @@ long TaskHoleParameters::getThreadSize() const
     if (ui->ThreadSize->currentIndex() == -1) {
         return 0;
     }
-    else {
-        return ui->ThreadSize->currentIndex();
-    }
+
+    return ui->ThreadSize->currentIndex();
 }
 
 long TaskHoleParameters::getThreadClass() const
@@ -1285,9 +1297,8 @@ long TaskHoleParameters::getThreadClass() const
     if (ui->ThreadSize->currentIndex() == -1) {
         return 0;
     }
-    else {
-        return ui->ThreadClass->currentIndex();
-    }
+
+    return ui->ThreadClass->currentIndex();
 }
 
 long TaskHoleParameters::getThreadFit() const
@@ -1304,12 +1315,7 @@ Base::Quantity TaskHoleParameters::getDiameter() const
 
 long TaskHoleParameters::getThreadDirection() const
 {
-    if (ui->directionRightHand->isChecked()) {
-        return 0;
-    }
-    else {
-        return 1;
-    }
+    return ui->directionRightHand->isChecked() ? 0L : 1L;
 }
 
 long TaskHoleParameters::getHoleCutType() const
@@ -1317,9 +1323,8 @@ long TaskHoleParameters::getHoleCutType() const
     if (ui->HoleCutType->currentIndex() == -1) {
         return 0;
     }
-    else {
-        return ui->HoleCutType->currentIndex();
-    }
+
+    return ui->HoleCutType->currentIndex();
 }
 
 bool TaskHoleParameters::getHoleCutCustomValues() const
@@ -1400,8 +1405,11 @@ int TaskHoleParameters::getBaseProfileType() const
 {
     return PartDesign::Hole::baseProfileOption_idxToBitmask(ui->BaseProfileType->currentIndex());
 }
+
+// NOLINTBEGIN(readability-*)
 void TaskHoleParameters::apply()
 {
+    using output = std::stringstream;
     TaskSketchBasedParameters::apply();
     auto hole = getObject<PartDesign::Hole>();
 
@@ -1415,66 +1423,76 @@ void TaskHoleParameters::apply()
     ui->StartOffset->apply();
 
     if (!hole->Threaded.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "Threaded = " << (getThreaded() ? 1 : 0));
+        Gui::cmdAppObject(hole, output() << "Threaded = " << (getThreaded() ? 1 : 0));
     }
     if (!hole->ModelThread.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "ModelThread = " << (getModelThread() ? 1 : 0));
+        Gui::cmdAppObject(hole, output() << "ModelThread = " << (getModelThread() ? 1 : 0));
     }
     if (!hole->CosmeticThread.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "CosmeticThread = " << (getCosmeticThreaded() ? 1 : 0));
+        Gui::cmdAppObject(hole, output() << "CosmeticThread = " << (getCosmeticThreaded() ? 1 : 0));
     }
     if (!hole->ThreadDepthType.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "ThreadDepthType = " << getThreadDepthType());
+        Gui::cmdAppObject(hole, output() << "ThreadDepthType = " << getThreadDepthType());
     }
     if (!hole->ThreadDepth.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "ThreadDepth = " << getThreadDepth());
+        Gui::cmdAppObject(hole, output() << "ThreadDepth = " << getThreadDepth());
     }
     if (!hole->UseCustomThreadClearance.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "UseCustomThreadClearance = " << (getUseCustomThreadClearance() ? 1 : 0));
+        Gui::cmdAppObject(
+            hole,
+            output() << "UseCustomThreadClearance = " << (getUseCustomThreadClearance() ? 1 : 0)
+        );
     }
     if (!hole->CustomThreadClearance.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "CustomThreadClearance = " << getCustomThreadClearance());
+        Gui::cmdAppObject(
+            hole,
+            output() << "CustomThreadClearance = " << getCustomThreadClearance()
+        );
     }
     if (!hole->ThreadType.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "ThreadType = " << getThreadType());
+        Gui::cmdAppObject(hole, output() << "ThreadType = " << getThreadType());
     }
     if (!hole->ThreadSize.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "ThreadSize = " << getThreadSize());
+        Gui::cmdAppObject(hole, output() << "ThreadSize = " << getThreadSize());
     }
     if (!hole->ThreadClass.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "ThreadClass = " << getThreadClass());
+        Gui::cmdAppObject(hole, output() << "ThreadClass = " << getThreadClass());
     }
     if (!hole->ThreadFit.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "ThreadFit = " << getThreadFit());
+        Gui::cmdAppObject(hole, output() << "ThreadFit = " << getThreadFit());
     }
     if (!hole->ThreadDirection.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "ThreadDirection = " << getThreadDirection());
+        Gui::cmdAppObject(hole, output() << "ThreadDirection = " << getThreadDirection());
     }
     if (!hole->HoleCutType.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "HoleCutType = " << getHoleCutType());
+        Gui::cmdAppObject(hole, output() << "HoleCutType = " << getHoleCutType());
     }
     if (!hole->HoleCutCustomValues.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "HoleCutCustomValues = " << (getHoleCutCustomValues() ? 1 : 0));
+        Gui::cmdAppObject(
+            hole,
+            output() << "HoleCutCustomValues = " << (getHoleCutCustomValues() ? 1 : 0)
+        );
     }
     if (!hole->DepthType.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "DepthType = " << getDepthType());
+        Gui::cmdAppObject(hole, output() << "DepthType = " << getDepthType());
     }
     if (!hole->DrillPoint.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "DrillPoint = " << getDrillPoint());
+        Gui::cmdAppObject(hole, output() << "DrillPoint = " << getDrillPoint());
     }
     if (!hole->DrillForDepth.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "DrillForDepth = " << (getDrillForDepth() ? 1 : 0));
+        Gui::cmdAppObject(hole, output() << "DrillForDepth = " << (getDrillForDepth() ? 1 : 0));
     }
     if (!hole->Tapered.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "Tapered = " << getTapered());
+        Gui::cmdAppObject(hole, output() << "Tapered = " << getTapered());
     }
     if (!hole->BaseProfileType.isReadOnly()) {
-        FCMD_OBJ_CMD(hole, "BaseProfileType = " << getBaseProfileType());
+        Gui::cmdAppObject(hole, output() << "BaseProfileType = " << getBaseProfileType());
     }
-    FCMD_OBJ_CMD(hole, "StartOffset = " << ui->StartOffset->value().getValue());
-    FCMD_OBJ_CMD(hole, "StartType = " << ui->StartType->currentIndex());
-    FCMD_OBJ_CMD(hole, "StartReference = " << getStartReference().toUtf8().data());
+    Gui::cmdAppObject(hole, output() << "StartOffset = " << ui->StartOffset->value().getValue());
+    Gui::cmdAppObject(hole, output() << "StartType = " << ui->StartType->currentIndex());
+    Gui::cmdAppObject(hole, output() << "StartReference = " << getStartReference().toUtf8().data());
 }
+// NOLINTEND(readability-*)
 
 void TaskHoleParameters::updateHoleCutLimits(PartDesign::Hole* hole)
 {
