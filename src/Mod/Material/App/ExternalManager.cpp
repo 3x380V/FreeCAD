@@ -183,9 +183,9 @@ ExternalManager::libraryFromObject(const Py::Object& entry)
     }
     Py::Boolean pyReadOnly(entry.getAttr("readOnly"));
 
-    QString libraryName;
+    std::string libraryName;
     if (!pyName.isNone()) {
-        libraryName = QString::fromStdString(pyName.as_string());
+        libraryName = pyName.as_string();
     }
     QByteArray icon;
     if (!pyIcon.isNone()) {
@@ -311,7 +311,7 @@ std::shared_ptr<std::vector<std::shared_ptr<Library>>> ExternalManager::material
     return libList;
 }
 
-std::shared_ptr<Library> ExternalManager::getLibrary(const QString& name)
+std::shared_ptr<Library> ExternalManager::getLibrary(const std::string& name)
 {
     // throw LibraryNotFound("Not yet implemented");
     connect();
@@ -321,7 +321,7 @@ std::shared_ptr<Library> ExternalManager::getLibrary(const QString& name)
         if (_managerObject.hasAttr("getLibrary")) {
             Py::Callable libraries(_managerObject.getAttr("getLibrary"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(name.toStdString()));
+            args.setItem(0, Py::String(name));
             Py::Object result(libraries.apply(args));
 
             auto lib = libraryFromObject(result);
@@ -340,7 +340,7 @@ std::shared_ptr<Library> ExternalManager::getLibrary(const QString& name)
     }
 }
 
-void ExternalManager::createLibrary(const QString& libraryName, const QByteArray& icon, bool readOnly)
+void ExternalManager::createLibrary(const std::string& libraryName, const QByteArray& icon, bool readOnly)
 {
     connect();
 
@@ -349,7 +349,7 @@ void ExternalManager::createLibrary(const QString& libraryName, const QByteArray
         if (_managerObject.hasAttr("createLibrary")) {
             Py::Callable libraries(_managerObject.getAttr("createLibrary"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
+            args.setItem(0, Py::String(libraryName));
             args.setItem(1, Py::Bytes(icon.data(), icon.size()));
             args.setItem(2, Py::Boolean(readOnly));
             libraries.apply(args);  // No return expected
@@ -364,7 +364,7 @@ void ExternalManager::createLibrary(const QString& libraryName, const QByteArray
     }
 }
 
-void ExternalManager::renameLibrary(const QString& libraryName, const QString& newName)
+void ExternalManager::renameLibrary(const std::string& libraryName, const std::string& newName)
 {
     connect();
 
@@ -373,8 +373,8 @@ void ExternalManager::renameLibrary(const QString& libraryName, const QString& n
         if (_managerObject.hasAttr("renameLibrary")) {
             Py::Callable libraries(_managerObject.getAttr("renameLibrary"));
             Py::Tuple args(2);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(newName.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(newName));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -387,7 +387,7 @@ void ExternalManager::renameLibrary(const QString& libraryName, const QString& n
     }
 }
 
-void ExternalManager::changeIcon(const QString& libraryName, const QByteArray& icon)
+void ExternalManager::changeIcon(const std::string& libraryName, const QByteArray& icon)
 {
     connect();
 
@@ -396,7 +396,7 @@ void ExternalManager::changeIcon(const QString& libraryName, const QByteArray& i
         if (_managerObject.hasAttr("changeIcon")) {
             Py::Callable libraries(_managerObject.getAttr("changeIcon"));
             Py::Tuple args(2);
-            args.setItem(0, Py::String(libraryName.toStdString()));
+            args.setItem(0, Py::String(libraryName));
             args.setItem(1, Py::Bytes(icon.data(), icon.size()));
             libraries.apply(args);  // No return expected
         }
@@ -410,7 +410,7 @@ void ExternalManager::changeIcon(const QString& libraryName, const QByteArray& i
     }
 }
 
-void ExternalManager::removeLibrary(const QString& libraryName)
+void ExternalManager::removeLibrary(const std::string& libraryName)
 {
     connect();
 
@@ -419,7 +419,7 @@ void ExternalManager::removeLibrary(const QString& libraryName)
         if (_managerObject.hasAttr("removeLibrary")) {
             Py::Callable libraries(_managerObject.getAttr("removeLibrary"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(libraryName.toStdString()));
+            args.setItem(0, Py::String(libraryName));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -433,7 +433,7 @@ void ExternalManager::removeLibrary(const QString& libraryName)
 }
 
 std::shared_ptr<std::vector<LibraryObject>>
-ExternalManager::libraryModels(const QString& libraryName)
+ExternalManager::libraryModels(const std::string& libraryName)
 {
     auto modelList = std::make_shared<std::vector<LibraryObject>>();
 
@@ -444,7 +444,7 @@ ExternalManager::libraryModels(const QString& libraryName)
         if (_managerObject.hasAttr("libraryModels")) {
             Py::Callable libraries(_managerObject.getAttr("libraryModels"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(libraryName.toStdString()));
+            args.setItem(0, Py::String(libraryName));
             Py::List list(libraries.apply(args));
             for (auto library : list) {
                 auto entry = Py::Object(library);
@@ -468,7 +468,7 @@ ExternalManager::libraryModels(const QString& libraryName)
 }
 
 std::shared_ptr<std::vector<LibraryObject>>
-ExternalManager::libraryMaterials(const QString& libraryName)
+ExternalManager::libraryMaterials(const std::string& libraryName)
 {
     auto materialList = std::make_shared<std::vector<LibraryObject>>();
 
@@ -479,7 +479,7 @@ ExternalManager::libraryMaterials(const QString& libraryName)
         if (_managerObject.hasAttr("libraryMaterials")) {
             Py::Callable libraries(_managerObject.getAttr("libraryMaterials"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(libraryName.toStdString()));
+            args.setItem(0, Py::String(libraryName));
             Py::List list(libraries.apply(args));
             for (auto library : list) {
                 auto entry = Py::Object(library);
@@ -503,7 +503,7 @@ ExternalManager::libraryMaterials(const QString& libraryName)
 }
 
 std::shared_ptr<std::vector<LibraryObject>>
-ExternalManager::libraryMaterials(const QString& libraryName,
+ExternalManager::libraryMaterials(const std::string& libraryName,
                                   const MaterialFilter& filter,
                                   const MaterialFilterOptions& options)
 {
@@ -516,7 +516,7 @@ ExternalManager::libraryMaterials(const QString& libraryName,
         if (_managerObject.hasAttr("libraryMaterials")) {
             Py::Callable libraries(_managerObject.getAttr("libraryMaterials"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
+            args.setItem(0, Py::String(libraryName));
             args.setItem(1, Py::Object(new MaterialFilterPy(new MaterialFilter(filter)), true));
             args.setItem(
                 2,
@@ -543,9 +543,10 @@ ExternalManager::libraryMaterials(const QString& libraryName,
     return materialList;
 }
 
-std::shared_ptr<std::vector<QString>> ExternalManager::libraryFolders(const QString& libraryName)
+std::shared_ptr<std::vector<std::string>>
+ExternalManager::libraryFolders(const std::string& libraryName)
 {
-    auto folderList = std::make_shared<std::vector<QString>>();
+    auto folderList = std::make_shared<std::vector<std::string>>();
 
     connect();
 
@@ -554,15 +555,15 @@ std::shared_ptr<std::vector<QString>> ExternalManager::libraryFolders(const QStr
         if (_managerObject.hasAttr("libraryFolders")) {
             Py::Callable folders(_managerObject.getAttr("libraryFolders"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(libraryName.toStdString()));
+            args.setItem(0, Py::String(libraryName));
             Py::List list(folders.apply(args));
             for (auto folder : list) {
                 auto entry = Py::Object(folder);
                 Py::String pyName(entry.getAttr("name"));
 
-                QString folderName;
+                std::string folderName;
                 if (!pyName.isNone()) {
-                    folderName = QString::fromStdString(pyName.as_string());
+                    folderName = pyName.as_string();
                 }
 
                 folderList->push_back(folderName);
@@ -586,7 +587,7 @@ std::shared_ptr<std::vector<QString>> ExternalManager::libraryFolders(const QStr
 //
 //=====
 
-void ExternalManager::createFolder(const QString& libraryName, const QString& path)
+void ExternalManager::createFolder(const std::string& libraryName, const std::string& path)
 {
     connect();
 
@@ -595,8 +596,8 @@ void ExternalManager::createFolder(const QString& libraryName, const QString& pa
         if (_managerObject.hasAttr("createFolder")) {
             Py::Callable libraries(_managerObject.getAttr("createFolder"));
             Py::Tuple args(2);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
             Py::Object result(libraries.apply(args));
         }
         else {
@@ -609,9 +610,9 @@ void ExternalManager::createFolder(const QString& libraryName, const QString& pa
     }
 }
 
-void ExternalManager::renameFolder(const QString& libraryName,
-                                   const QString& oldPath,
-                                   const QString& newPath)
+void ExternalManager::renameFolder(const std::string& libraryName,
+                                   const std::string& oldPath,
+                                   const std::string& newPath)
 {
     connect();
 
@@ -620,9 +621,9 @@ void ExternalManager::renameFolder(const QString& libraryName,
         if (_managerObject.hasAttr("renameFolder")) {
             Py::Callable libraries(_managerObject.getAttr("renameFolder"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(oldPath.toStdString()));
-            args.setItem(2, Py::String(newPath.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(oldPath));
+            args.setItem(2, Py::String(newPath));
             Py::Object result(libraries.apply(args));
         }
         else {
@@ -635,7 +636,7 @@ void ExternalManager::renameFolder(const QString& libraryName,
     }
 }
 
-void ExternalManager::deleteRecursive(const QString& libraryName, const QString& path)
+void ExternalManager::deleteRecursive(const std::string& libraryName, const std::string& path)
 {
     connect();
 
@@ -644,8 +645,8 @@ void ExternalManager::deleteRecursive(const QString& libraryName, const QString&
         if (_managerObject.hasAttr("deleteRecursive")) {
             Py::Callable libraries(_managerObject.getAttr("deleteRecursive"));
             Py::Tuple args(2);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
             Py::Object result(libraries.apply(args));
         }
         else {
@@ -670,7 +671,7 @@ bool ExternalManager::checkModelObjectType(const Py::Object& entry)
 }
 
 std::shared_ptr<Model> ExternalManager::modelFromObject(const Py::Object& entry,
-                                                        const QString& uuid)
+                                                        const std::string& uuid)
 {
     if (!checkModelObjectType(entry)) {
         throw InvalidModel();
@@ -679,9 +680,9 @@ std::shared_ptr<Model> ExternalManager::modelFromObject(const Py::Object& entry,
     Py::String pyName(entry.getAttr("libraryName"));
     Py::Object modelObject(entry.getAttr("model"));
 
-    QString libraryName;
+    std::string libraryName;
     if (!pyName.isNone()) {
-        libraryName = QString::fromStdString(pyName.as_string());
+        libraryName = pyName.as_string();
     }
 
     // Using this call will use caching, whereas using our class function will not
@@ -695,7 +696,7 @@ std::shared_ptr<Model> ExternalManager::modelFromObject(const Py::Object& entry,
     return shared;
 }
 
-std::shared_ptr<Model> ExternalManager::getModel(const QString& uuid)
+std::shared_ptr<Model> ExternalManager::getModel(const std::string& uuid)
 {
     connect();
 
@@ -704,7 +705,7 @@ std::shared_ptr<Model> ExternalManager::getModel(const QString& uuid)
         if (_managerObject.hasAttr("getModel")) {
             Py::Callable libraries(_managerObject.getAttr("getModel"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(uuid));
             Py::Object result(libraries.apply(args));  // ignore return for now
 
             auto shared = modelFromObject(result, uuid);
@@ -721,8 +722,8 @@ std::shared_ptr<Model> ExternalManager::getModel(const QString& uuid)
     }
 }
 
-void ExternalManager::addModel(const QString& libraryName,
-                               const QString& path,
+void ExternalManager::addModel(const std::string& libraryName,
+                               const std::string& path,
                                const Model& model)
 {
     connect();
@@ -732,8 +733,8 @@ void ExternalManager::addModel(const QString& libraryName,
         if (_managerObject.hasAttr("addModel")) {
             Py::Callable libraries(_managerObject.getAttr("addModel"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
             args.setItem(2, Py::Object(new ModelPy(new Model(model)), true));
             libraries.apply(args);  // No return expected
         }
@@ -747,8 +748,8 @@ void ExternalManager::addModel(const QString& libraryName,
     }
 }
 
-void ExternalManager::migrateModel(const QString& libraryName,
-                                   const QString& path,
+void ExternalManager::migrateModel(const std::string& libraryName,
+                                   const std::string& path,
                                    const Model& model)
 {
     connect();
@@ -758,8 +759,8 @@ void ExternalManager::migrateModel(const QString& libraryName,
         if (_managerObject.hasAttr("migrateModel")) {
             Py::Callable libraries(_managerObject.getAttr("migrateModel"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
             args.setItem(2, Py::Object(new ModelPy(new Model(model)), true));
             libraries.apply(args);  // No return expected
         }
@@ -773,8 +774,8 @@ void ExternalManager::migrateModel(const QString& libraryName,
     }
 }
 
-void ExternalManager::updateModel(const QString& libraryName,
-                                  const QString& path,
+void ExternalManager::updateModel(const std::string& libraryName,
+                                  const std::string& path,
                                   const Model& model)
 {
     connect();
@@ -784,8 +785,8 @@ void ExternalManager::updateModel(const QString& libraryName,
         if (_managerObject.hasAttr("updateModel")) {
             Py::Callable libraries(_managerObject.getAttr("updateModel"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
             args.setItem(2, Py::Object(new ModelPy(new Model(model)), true));
             libraries.apply(args);  // No return expected
         }
@@ -799,9 +800,9 @@ void ExternalManager::updateModel(const QString& libraryName,
     }
 }
 
-void ExternalManager::setModelPath(const QString& libraryName,
-                                   const QString& path,
-                                   const QString& uuid)
+void ExternalManager::setModelPath(const std::string& libraryName,
+                                   const std::string& path,
+                                   const std::string& uuid)
 {
     connect();
 
@@ -810,9 +811,9 @@ void ExternalManager::setModelPath(const QString& libraryName,
         if (_managerObject.hasAttr("setModelPath")) {
             Py::Callable libraries(_managerObject.getAttr("setModelPath"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
-            args.setItem(2, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
+            args.setItem(2, Py::String(uuid));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -825,9 +826,9 @@ void ExternalManager::setModelPath(const QString& libraryName,
     }
 }
 
-void ExternalManager::renameModel(const QString& libraryName,
-                                  const QString& name,
-                                  const QString& uuid)
+void ExternalManager::renameModel(const std::string& libraryName,
+                                  const std::string& name,
+                                  const std::string& uuid)
 {
     connect();
 
@@ -836,9 +837,9 @@ void ExternalManager::renameModel(const QString& libraryName,
         if (_managerObject.hasAttr("renameModel")) {
             Py::Callable libraries(_managerObject.getAttr("renameModel"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(name.toStdString()));
-            args.setItem(2, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(name));
+            args.setItem(2, Py::String(uuid));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -851,9 +852,9 @@ void ExternalManager::renameModel(const QString& libraryName,
     }
 }
 
-void ExternalManager::moveModel(const QString& libraryName,
-                                const QString& path,
-                                const QString& uuid)
+void ExternalManager::moveModel(const std::string& libraryName,
+                                const std::string& path,
+                                const std::string& uuid)
 {
     connect();
 
@@ -862,9 +863,9 @@ void ExternalManager::moveModel(const QString& libraryName,
         if (_managerObject.hasAttr("moveModel")) {
             Py::Callable libraries(_managerObject.getAttr("moveModel"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
-            args.setItem(2, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
+            args.setItem(2, Py::String(uuid));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -877,7 +878,7 @@ void ExternalManager::moveModel(const QString& libraryName,
     }
 }
 
-void ExternalManager::removeModel(const QString& uuid)
+void ExternalManager::removeModel(const std::string& uuid)
 {
     connect();
 
@@ -886,7 +887,7 @@ void ExternalManager::removeModel(const QString& uuid)
         if (_managerObject.hasAttr("removeModel")) {
             Py::Callable libraries(_managerObject.getAttr("removeModel"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(uuid));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -911,7 +912,7 @@ bool ExternalManager::checkMaterialObjectType(const Py::Object& entry)
 }
 
 std::shared_ptr<Material> ExternalManager::materialFromObject(const Py::Object& entry,
-                                                              const QString& uuid)
+                                                              const std::string& uuid)
 {
     if (!checkMaterialObjectType(entry)) {
         throw InvalidMaterial();
@@ -920,9 +921,9 @@ std::shared_ptr<Material> ExternalManager::materialFromObject(const Py::Object& 
     Py::String pyName(entry.getAttr("libraryName"));
     Py::Object materialObject(entry.getAttr("material"));
 
-    QString libraryName;
+    std::string libraryName;
     if (!pyName.isNone()) {
-        libraryName = QString::fromStdString(pyName.as_string());
+        libraryName = pyName.as_string();
     }
 
     // Using this call will use caching, whereas using our class function will not
@@ -936,7 +937,7 @@ std::shared_ptr<Material> ExternalManager::materialFromObject(const Py::Object& 
     return shared;
 }
 
-std::shared_ptr<Material> ExternalManager::getMaterial(const QString& uuid)
+std::shared_ptr<Material> ExternalManager::getMaterial(const std::string& uuid)
 {
     connect();
 
@@ -945,7 +946,7 @@ std::shared_ptr<Material> ExternalManager::getMaterial(const QString& uuid)
         if (_managerObject.hasAttr("getMaterial")) {
             Py::Callable libraries(_managerObject.getAttr("getMaterial"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(uuid));
             Py::Object result(libraries.apply(args));
 
             auto shared = materialFromObject(result, uuid);
@@ -962,8 +963,8 @@ std::shared_ptr<Material> ExternalManager::getMaterial(const QString& uuid)
     }
 }
 
-void ExternalManager::addMaterial(const QString& libraryName,
-                                  const QString& path,
+void ExternalManager::addMaterial(const std::string& libraryName,
+                                  const std::string& path,
                                   const Material& material)
 {
     connect();
@@ -973,8 +974,8 @@ void ExternalManager::addMaterial(const QString& libraryName,
         if (_managerObject.hasAttr("addMaterial")) {
             Py::Callable libraries(_managerObject.getAttr("addMaterial"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
             args.setItem(2, Py::Object(new MaterialPy(new Material(material)), true));
             libraries.apply(args);  // No return expected
         }
@@ -988,8 +989,8 @@ void ExternalManager::addMaterial(const QString& libraryName,
     }
 }
 
-void ExternalManager::migrateMaterial(const QString& libraryName,
-                                      const QString& path,
+void ExternalManager::migrateMaterial(const std::string& libraryName,
+                                      const std::string& path,
                                       const Material& material)
 {
     connect();
@@ -999,8 +1000,8 @@ void ExternalManager::migrateMaterial(const QString& libraryName,
         if (_managerObject.hasAttr("migrateMaterial")) {
             Py::Callable libraries(_managerObject.getAttr("migrateMaterial"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
             auto mat = new Material(material);
             args.setItem(2, Py::Object(new MaterialPy(mat), true));
             libraries.apply(args);  // No return expected
@@ -1015,8 +1016,8 @@ void ExternalManager::migrateMaterial(const QString& libraryName,
     }
 }
 
-void ExternalManager::updateMaterial(const QString& libraryName,
-                    const QString& path,
+void ExternalManager::updateMaterial(const std::string& libraryName,
+                    const std::string& path,
                     const Material& material)
 {
     connect();
@@ -1026,8 +1027,8 @@ void ExternalManager::updateMaterial(const QString& libraryName,
         if (_managerObject.hasAttr("updateMaterial")) {
             Py::Callable libraries(_managerObject.getAttr("updateMaterial"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
             args.setItem(2, Py::Object(new MaterialPy(new Material(material)), true));
             libraries.apply(args);  // No return expected
         }
@@ -1041,9 +1042,9 @@ void ExternalManager::updateMaterial(const QString& libraryName,
     }
 }
 
-void ExternalManager::setMaterialPath(const QString& libraryName,
-                                      const QString& path,
-                                      const QString& uuid)
+void ExternalManager::setMaterialPath(const std::string& libraryName,
+                                      const std::string& path,
+                                      const std::string& uuid)
 {
     connect();
 
@@ -1052,9 +1053,9 @@ void ExternalManager::setMaterialPath(const QString& libraryName,
         if (_managerObject.hasAttr("setMaterialPath")) {
             Py::Callable libraries(_managerObject.getAttr("setMaterialPath"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
-            args.setItem(2, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
+            args.setItem(2, Py::String(uuid));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -1067,9 +1068,9 @@ void ExternalManager::setMaterialPath(const QString& libraryName,
     }
 }
 
-void ExternalManager::renameMaterial(const QString& libraryName,
-                                     const QString& name,
-                                     const QString& uuid)
+void ExternalManager::renameMaterial(const std::string& libraryName,
+                                     const std::string& name,
+                                     const std::string& uuid)
 {
     connect();
 
@@ -1078,9 +1079,9 @@ void ExternalManager::renameMaterial(const QString& libraryName,
         if (_managerObject.hasAttr("renameMaterial")) {
             Py::Callable libraries(_managerObject.getAttr("renameMaterial"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(name.toStdString()));
-            args.setItem(2, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(name));
+            args.setItem(2, Py::String(uuid));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -1093,9 +1094,9 @@ void ExternalManager::renameMaterial(const QString& libraryName,
     }
 }
 
-void ExternalManager::moveMaterial(const QString& libraryName,
-                                   const QString& path,
-                                   const QString& uuid)
+void ExternalManager::moveMaterial(const std::string& libraryName,
+                                   const std::string& path,
+                                   const std::string& uuid)
 {
     connect();
 
@@ -1104,9 +1105,9 @@ void ExternalManager::moveMaterial(const QString& libraryName,
         if (_managerObject.hasAttr("moveMaterial")) {
             Py::Callable libraries(_managerObject.getAttr("moveMaterial"));
             Py::Tuple args(3);
-            args.setItem(0, Py::String(libraryName.toStdString()));
-            args.setItem(1, Py::String(path.toStdString()));
-            args.setItem(2, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(libraryName));
+            args.setItem(1, Py::String(path));
+            args.setItem(2, Py::String(uuid));
             libraries.apply(args);  // No return expected
         }
         else {
@@ -1119,7 +1120,7 @@ void ExternalManager::moveMaterial(const QString& libraryName,
     }
 }
 
-void ExternalManager::removeMaterial(const QString& uuid)
+void ExternalManager::removeMaterial(const std::string& uuid)
 {
     connect();
 
@@ -1128,7 +1129,7 @@ void ExternalManager::removeMaterial(const QString& uuid)
         if (_managerObject.hasAttr("removeMaterial")) {
             Py::Callable libraries(_managerObject.getAttr("removeMaterial"));
             Py::Tuple args(1);
-            args.setItem(0, Py::String(uuid.toStdString()));
+            args.setItem(0, Py::String(uuid));
             libraries.apply(args);  // No return expected
         }
         else {
