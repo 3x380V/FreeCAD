@@ -19,15 +19,12 @@
  *                                                                            *
  ******************************************************************************/
 
-#include <QMetaType>
 #include <QUuid>
-
 
 
 #include <App/Application.h>
 #include <Base/Console.h>
 #include <Base/Writer.h>
-#include <Gui/MetaTypes.h>
 
 #include "Exceptions.h"
 #include "MaterialManager.h"

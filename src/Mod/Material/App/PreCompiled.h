@@ -47,8 +47,6 @@
 #include <QFileInfo>
 #include <QIODevice>
 #include <QList>
-#include <QMetaType>
-#include <QMetaType>
 #include <QRegularExpression>
 #include <QString>
 #include <QTextStream>
