@@ -19,8 +19,6 @@
  *                                                                            *
  ******************************************************************************/
 
-
-
 #include <App/Application.h>
 #include <Base/Console.h>
 #include <Base/Writer.h>
