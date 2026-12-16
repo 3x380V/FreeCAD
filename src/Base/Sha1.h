@@ -31,7 +31,9 @@
 namespace Base
 {
 
-BaseExport std::array<std::uint8_t, 20> sha1Digest(BytesView bytes) noexcept;
+/// Return the SHA-1 digest of a byte sequence.
+/// @throws Base::RuntimeError if libcrypto cannot compute it.
+BaseExport std::array<std::uint8_t, 20> sha1Digest(BytesView bytes);
 
 /// Return the lowercase hexadecimal SHA-1 digest of a byte sequence.
 BaseExport std::string sha1HexDigest(BytesView bytes);

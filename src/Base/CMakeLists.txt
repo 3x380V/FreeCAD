@@ -107,6 +107,7 @@ if(BUILD_TRACY_FRAME_PROFILER)
 endif()
 
 list(APPEND FreeCADBase_LIBS libfastsignals)
+list(APPEND FreeCADBase_LIBS OpenSSL::Crypto)
 
 if(cpptrace_FOUND)
     list(APPEND FreeCADBase_LIBS cpptrace::cpptrace)

@@ -62,6 +62,7 @@ packages=(
   libqt6svg6-dev
   libshiboken6-dev
   libspnav-dev
+  libssl-dev
   libvtk9-dev
   libx11-dev
   libxerces-c-dev
